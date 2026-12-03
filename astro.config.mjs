@@ -56,7 +56,7 @@ export default defineConfig({
             { label: 'Importing Orders', slug: 'order-management/importing-orders' },
             { label: 'Splitting Orders', slug: 'order-management/splitting-orders' },
             { label: 'Returns', slug: 'order-management/returns' },
-            { label: 'Order Cancellations', slug: 'order-management/cancelations' },
+            { label: 'Cancelations', slug: 'order-management/cancelations' },
             { label: 'Assisted Pick', slug: 'order-management/assisted-pick' },
           ],
         },
