@@ -58,7 +58,7 @@ Any page marked **"Coming soon"** is an open invitation. The structure and styli
 are already done — pick a topic you know well and just add the words. Some guides
 still waiting for an author:
 
-Returns · Cancelations · Assisted Pick · E-Postage · Assisted Pack · Auto-Price ·
+Returns · Assisted Pick · E-Postage · Assisted Pack · Auto-Price ·
 Audits · Purchasing Opportunities · Selling Stats · Employees · APIs
 
 ---

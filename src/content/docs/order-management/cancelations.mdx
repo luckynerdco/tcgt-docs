@@ -1,10 +1,48 @@
 ---
-title: Cancelations
-description: Community guide for TCGTracking users — Cancelations.
+title: Order Cancellations
+description: Cancel an open order in Orders or Orders v2, choose how to restock the cards, and handle an unmailed envelope after buying postage.
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
-<Aside type="note" title="Coming soon">
-This guide hasn't been written yet. It's on the list — check back soon, or help write it: join the [Discord](https://discord.com/invite/CcZAuw22Q9) and message **Chris | Lucky Nerd | 2600**.
+When a customer asks to cancel, set their cards or envelope aside and check the order status. If the order is **Open** and you haven’t bought postage, you can cancel it and choose how to handle the stock. If it’s already **Shipped**, you’ve bought postage, and the envelope is still in your hands, [restock the cards manually](#already-marked-shipped-with-postage).
+
+For a marketplace sale, check the cancellation and the customer’s refund in the marketplace where they placed the order. Do this for both open and shipped orders.
+
+## Cancel an open order
+
+<Tabs>
+  <TabItem label="Orders">
+    In the classic dashboard, select **Orders** in the left sidebar, then select the **Open** tab above the order list. Find the customer’s order and scroll right to its **Actions** column. Select **Cancel Order**, the yellow outlined X just to the right of the red trash can.
+
+    ![Classic Orders action buttons with the yellow Cancel Order icon at the far right.](../../../assets/cancel-order-classic.jpg)
+  </TabItem>
+  <TabItem label="Orders v2">
+    In **Orders v2**, select **Open** in the left sidebar. Use **Search Orders** to find the order number if needed. Scroll right to the **Actions** column on that row and select **Cancel Order**, the yellow outlined X just to the right of the red trash can.
+
+    ![Orders v2 action buttons with the yellow Cancel Order icon at the far right.](../../../assets/cancel-order-v2.jpg)
+  </TabItem>
+</Tabs>
+
+The **Cancel Order** dialog shows the customer and order number. Match both to the request. Under **Inventory Committed to This Order**, check each card’s location, quantity, and restore status. You can choose **Close** if you need to check the shelf first.
+
+![Cancel Order dialog with identifying details redacted. One card is marked Can restore, and both cancellation options are visible.](../../../assets/cancel-order-dialog.png)
+
+### Choose how to return the cards to stock
+
+- **Cards still in their listed locations?** Choose **Cancel & Restore Stock**. TCGTracking adds the eligible quantities back to the locations shown. Check any item without a **Can restore** status separately before adjusting its count.
+- **Already picked any cards?** Choose **Cancel without Restore**. Return the picked cards to the shelf and manually add each quantity to the location where you put it. If you picked only part of the order, also reconcile the committed copies still on the shelf. Count each copy once.
+
+After either choice, you can find the order under **Cancelled**. TCGTracking removes it from its batch, the **Open** list, envelope printing, and selling stats.
+
+## Already marked shipped with postage
+
+Once you’ve marked an order **Shipped** and bought postage, TCGTracking no longer offers **Cancel & Restore Stock**. If you still have the envelope, pull it from outgoing mail and match the cards and quantities to the order. Return each card to its storage location and [add the quantity back to inventory](/inventory-management/adding-stock/). The order stays under **Shipped** after you restock it.
+
+USPS First-Class letter postage is nonrefundable whether you buy it directly from TCGTracking through its USPS integration or through EasyPost.
+
+<Aside type="tip" title="Unused USPS First-Class letter postage">
+If the original letter never went into the mail, you can use its stamp on another USPS First-Class letter at the same rate. Select the new order and click **Create Package** in classic **Orders** or **Ship** in **Orders v2**. As you would with a physical stamp, skip the electronic postage purchase and print the new order’s trackable envelope.
+
+Cut just the stamp from the unmailed envelope and attach it to the new one. Leave the new order’s address and tracking barcode visible.
 </Aside>
