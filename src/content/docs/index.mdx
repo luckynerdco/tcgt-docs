@@ -1,12 +1,31 @@
 ---
 title: TCGT.Help
 description: A community-run help site for TCGTracking sellers — written by users, for users. Not affiliated with TCGTracking.
+template: splash
 head:
   - tag: style
-    content: '.content-panel:has(> .sl-container > #_top){display:none;} mobile-starlight-toc{display:none!important;} .right-sidebar-container{display:none;} @media (min-width:50rem){ [data-has-sidebar] .sidebar-pane{display:none;} .main-frame{padding-inline-start:0;} .main-pane{max-width:none;} }'
+    content: '.content-panel:has(> .sl-container > #_top){display:none;} .sl-container:has(.tcg-home){max-width:76rem;}'
   - tag: script
     content: |
       document.addEventListener('DOMContentLoaded', function () {
+        // Big hero search box opens Starlight's search dialog.
+        document.querySelectorAll('[data-tcg-search]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var open = document.querySelector('site-search button[data-open-modal]');
+            if (open) open.click();
+          });
+        });
+
+        // "Which postage do I need?" picker.
+        document.querySelectorAll('input[name="tcg-pkg"]').forEach(function (r) {
+          r.addEventListener('change', function () {
+            document.querySelectorAll('[data-tcg-answer]').forEach(function (a) {
+              a.hidden = a.getAttribute('data-tcg-answer') !== r.value;
+            });
+          });
+        });
+
+        // Live platform status from /api/status (served by the tcgt-status Worker).
         var card = document.getElementById('tcg-status-card');
         var text = document.getElementById('tcg-status-text');
         var list = document.getElementById('tcg-status-list');
@@ -17,7 +36,7 @@ head:
           .then(function (d) {
             var st = (d.overall && d.overall.state) || 'unknown';
             if (KNOWN[st]) card.classList.add('is-' + st);
-            if (text && d.overall && d.overall.label) text.textContent = d.overall.label;
+            if (text) text.textContent = (d.overall && d.overall.label) || 'Status received';
             var svc = d.services || [];
             if (list && svc.length) {
               list.innerHTML = '';
@@ -34,79 +53,180 @@ head:
               });
             }
           })
-          .catch(function () { /* leave the static fallback as-is */ });
+          .catch(function () {
+            if (text) text.textContent = "Couldn't load live status. Check the full status page.";
+          });
       });
 ---
 
 <div class="tcg-home not-content">
 
-<div class="tcg-hero">
-  <span class="tcg-eyebrow">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
-    Community help center · by users, for users
-  </span>
-  <h1>Guides for getting the most out of TCGTracking.</h1>
-  <p class="tcg-sub">A community-run help site for TCGTracking sellers — written by users, for users. TCGT.Help is not affiliated with TCGTracking.</p>
-</div>
-
-<div class="tcg-sec-head"><h2>Browse the guides</h2></div>
-
-<div class="tcg-grid">
-  <a class="tcg-scard" href="/getting-started/overview/">
-    <span class="tcg-emoji">🚀</span>
-    <b>Getting Started</b>
-    <span class="tcg-sd">New to TCGTracking? Start with the overview.</span>
-  </a>
-  <a class="tcg-scard" href="/order-management/importing-orders/">
-    <span class="tcg-emoji">📋</span>
-    <b>Order Management</b>
-    <span class="tcg-sd">Importing orders, returns, cancelations, and assisted pick.</span>
-  </a>
-  <a class="tcg-scard" href="/printing-shipping/printing/">
-    <span class="tcg-emoji">🖨️</span>
-    <b>Printing &amp; Shipping</b>
-    <span class="tcg-sd">Printing, e-postage, IMB tracking, PIP insurance, and assisted pack.</span>
-  </a>
-  <a class="tcg-scard" href="/inventory-management/adding-stock/">
-    <span class="tcg-emoji">📦</span>
-    <b>Inventory Management</b>
-    <span class="tcg-sd">Adding stock, locations, and auto-pricing.</span>
-  </a>
-  <a class="tcg-scard" href="/utilities/audits/">
-    <span class="tcg-emoji">🧰</span>
-    <b>Utilities &amp; More</b>
-    <span class="tcg-sd">Audits, purchasing opportunities, selling stats, employees, and APIs.</span>
-  </a>
-  <a class="tcg-scard tcg-scard-accent" href="/contribute/overview/">
-    <span class="tcg-emoji">🤝</span>
-    <b>How to Contribute</b>
-    <span class="tcg-sd">This site is built by the community — here's how to add or improve a guide.</span>
-  </a>
-</div>
-
-<div class="tcg-status" id="tcg-status-card">
-  <div class="tcg-status-head">
-    <span class="tcg-status-ic">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l2 5 4-12 2 7h6"/></svg>
-    </span>
-    <div class="tcg-status-headtext">
-      <h4>TCGTracking platform status</h4>
-      <p id="tcg-status-text">Live platform uptime and any active incidents.</p>
+<section class="tcg-hero">
+  <div class="tcg-hero-main">
+    <span class="tcg-independent"><i aria-hidden="true"></i>Community-run · not affiliated with TCGTracking</span>
+    <h1>TCGTracking help, written by <em>sellers.</em></h1>
+    <p class="tcg-lede">Step-by-step guides for importing orders, printing postage, and keeping inventory priced. Search for the task you're stuck on, or follow a seller's day step by step.</p>
+    <button type="button" class="tcg-bigsearch" data-tcg-search>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span class="tcg-bigsearch-text">Search the guides, like “IMB tracking”</span>
+      <span class="tcg-btn tcg-btn-primary tcg-bigsearch-go">Search guides</span>
+    </button>
+    <div class="tcg-quick">
+      <p>Sellers often look for</p>
+      <ul>
+        <li><a href="/order-management/importing-orders/">Import my orders</a></li>
+        <li><a href="/printing-shipping/e-postage/">Buy stamps for letters</a></li>
+        <li><a href="/printing-shipping/e-postage/">Ship a parcel</a></li>
+        <li><a href="/inventory-management/auto-price/">Turn on auto-pricing</a></li>
+        <li><a href="/order-management/assisted-pick/">Use assisted pick</a></li>
+      </ul>
     </div>
-    <div class="cc-spacer"></div>
-    <a class="tcg-status-btn" href="https://status.tcgtracking.com/" target="_blank" rel="noopener noreferrer">Full status ↗</a>
   </div>
-  <ul class="tcg-status-list" id="tcg-status-list"></ul>
-</div>
-<div class="tcg-community">
-  <div class="cc-ic">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 12a1 1 0 100-2 1 1 0 000 2zM16 12a1 1 0 100-2 1 1 0 000 2z"/><path d="M6 8s1.5-2 6-2 6 2 6 2 2 3 2 8c-1.2 1-3 2-3 2l-1-1.5s-1.5.5-4 .5-4-.5-4-.5L7 18s-1.8-1-3-2c0-5 2-8 2-8z"/></svg>
+  <aside class="tcg-day" aria-labelledby="tcg-day-h">
+    <h2 id="tcg-day-h">A seller's day in TCGTracking</h2>
+    <p>Each step links to its guide section.</p>
+    <ol>
+      <li>
+        <span class="tcg-step-num" aria-hidden="true">1</span>
+        <a class="tcg-step" href="/getting-started/overview/"><span class="tcg-step-title">Get set up <span aria-hidden="true">→</span></span><span class="tcg-step-sub">New to TCGTracking? Start with the overview.</span></a>
+      </li>
+      <li>
+        <span class="tcg-step-num" aria-hidden="true">2</span>
+        <a class="tcg-step" href="/order-management/importing-orders/"><span class="tcg-step-title">Bring in orders <span aria-hidden="true">→</span></span><span class="tcg-step-sub">Importing, splitting, returns, cancellations, assisted pick</span></a>
+      </li>
+      <li>
+        <span class="tcg-step-num" aria-hidden="true">3</span>
+        <a class="tcg-step" href="/printing-shipping/printing/"><span class="tcg-step-title">Pack, print and ship <span aria-hidden="true">→</span></span><span class="tcg-step-sub">E-postage, IMB tracking, PIP insurance, assisted pack</span></a>
+      </li>
+      <li>
+        <span class="tcg-step-num" aria-hidden="true">4</span>
+        <a class="tcg-step" href="/inventory-management/overview/"><span class="tcg-step-title">Restock and reprice <span aria-hidden="true">→</span></span><span class="tcg-step-sub">Adding stock, locations, auto-price</span></a>
+      </li>
+    </ol>
+  </aside>
+</section>
+
+<section class="tcg-block" id="postage">
+  <div class="tcg-block-head">
+    <h2>Which postage do I need?</h2>
+    <p>Pick what you're sending. Letters and parcels use different postage.</p>
   </div>
-  <div>
-    <h4>Can't find what you're looking for?</h4>
-    <p>Most guides are still being written — the Discord community answers questions live, most days.</p>
+  <div class="tcg-postage">
+    <fieldset>
+      <legend>I'm shipping a…</legend>
+      <div class="tcg-opt">
+        <input type="radio" name="tcg-pkg" id="tcg-pkg-letter" value="letter" checked />
+        <label for="tcg-pkg-letter">
+          <svg class="tcg-pkg" width="52" height="36" viewBox="0 0 52 36" fill="none" aria-hidden="true"><rect x="1" y="1" width="50" height="34" rx="3" stroke="currentColor" stroke-width="2"/><path d="M1 4l25 16L51 4" stroke="currentColor" stroke-width="2"/><rect class="tcg-pkg-accent" x="38" y="6" width="9" height="11" rx="1"/></svg>
+          <span><span class="tcg-opt-t">Letter or plain white envelope</span><span class="tcg-opt-d">A single card or a few cards in a toploader</span></span>
+        </label>
+      </div>
+      <div class="tcg-opt">
+        <input type="radio" name="tcg-pkg" id="tcg-pkg-parcel" value="parcel" />
+        <label for="tcg-pkg-parcel">
+          <svg class="tcg-pkg" width="52" height="40" viewBox="0 0 52 40" fill="none" aria-hidden="true"><path d="M4 12 26 3l22 9v19l-22 9-22-9z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M4 12l22 9 22-9M26 21v18" stroke="currentColor" stroke-width="2"/><path class="tcg-pkg-tape" d="m15 7.5 22 9" stroke-width="3"/></svg>
+          <span><span class="tcg-opt-t">Bubble mailer or box</span><span class="tcg-opt-d">Bigger orders, sealed product, anything that ships as a parcel</span></span>
+        </label>
+      </div>
+    </fieldset>
+    <div class="tcg-answers" aria-live="polite">
+      <div class="tcg-answer" data-tcg-answer="letter">
+        <span class="tcg-kicker">For letters and plain white envelopes</span>
+        <h3>Buy e-stamps in TCGTracking</h3>
+        <p>You can buy stamps for letters straight from TCGTracking, with no outside postage account. Best for single cards and small orders that fit in an envelope.</p>
+        <div class="tcg-actions">
+          <a class="tcg-btn tcg-btn-primary" href="/printing-shipping/e-postage/">Read the e-postage guide</a>
+          <a class="tcg-btn tcg-btn-ghost" href="/supplies/mailers-and-boxes/">Envelope supplies</a>
+        </div>
+      </div>
+      <div class="tcg-answer" data-tcg-answer="parcel" hidden>
+        <span class="tcg-kicker">For bubble mailers and boxes</span>
+        <h3>Use TCGTracking Parcels</h3>
+        <p>Bubble mailers, boxes, and sealed product ship as parcels. Buy their labels with TCGTracking Parcels.</p>
+        <div class="tcg-actions">
+          <a class="tcg-btn tcg-btn-primary" href="/printing-shipping/e-postage/">Read the e-postage guide</a>
+          <a class="tcg-btn tcg-btn-ghost" href="/supplies/mailers-and-boxes/">Mailer and box supplies</a>
+        </div>
+      </div>
+    </div>
   </div>
-  <div class="cc-spacer"></div>
-  <a class="tcg-cta" href="https://discord.com/invite/CcZAuw22Q9">Join the Discord</a>
-</div>
+</section>
+
+<section class="tcg-block" id="guides">
+  <div class="tcg-block-head tcg-block-head-row">
+    <div>
+      <h2>All guides</h2>
+      <p>Every section of the site, in the order most sellers need them.</p>
+    </div>
+  </div>
+  <div class="tcg-index">
+    <a class="tcg-index-feature" href="/getting-started/overview/">
+      <h3>Getting started</h3>
+      <p>New to TCGTracking? Start here, then work through your first orders.</p>
+      <ol class="tcg-feature-steps">
+        <li><span>01</span>Overview</li>
+        <li><span>02</span>Importing orders</li>
+        <li><span>03</span>Printing</li>
+      </ol>
+      <span class="tcg-go">Start the overview →</span>
+    </a>
+    <a href="/order-management/importing-orders/">
+      <h3>Order management</h3>
+      <p>Importing, splitting, returns, cancellations, and assisted pick.</p>
+      <span class="tcg-go">Read order guides →</span>
+    </a>
+    <a href="/printing-shipping/printing/">
+      <h3>Printing &amp; shipping</h3>
+      <p>Printing, e-postage, IMB tracking, PIP insurance, and assisted pack.</p>
+      <span class="tcg-go">Read shipping guides →</span>
+    </a>
+    <a href="/inventory-management/overview/">
+      <h3>Inventory management</h3>
+      <p>Adding stock, locations, and auto-price.</p>
+      <span class="tcg-go">Read inventory guides →</span>
+    </a>
+    <a href="/supplies/overview/">
+      <h3>Supplies</h3>
+      <p>Card protection, mailers and boxes, packing, and label printing that sellers use.</p>
+      <span class="tcg-go">Browse supplies →</span>
+    </a>
+    <a href="/utilities/links-and-resources/">
+      <h3>Utilities &amp; more</h3>
+      <p>Audits, purchasing opportunities, selling stats, employees, and APIs.</p>
+      <span class="tcg-go">Read utility guides →</span>
+    </a>
+    <a href="/stores/">
+      <h3>Stores <span class="tcg-tag">Coming soon</span></h3>
+      <p>Host your own public TCGTracking store, sell cards, and run events.</p>
+      <span class="tcg-go">See what's planned →</span>
+    </a>
+    <a href="/faq/">
+      <h3>FAQ</h3>
+      <p>Answers to the most common questions about TCGTracking.</p>
+      <span class="tcg-go">Read the FAQ →</span>
+    </a>
+  </div>
+</section>
+
+<section class="tcg-block tcg-split" id="help">
+  <div class="tcg-panel tcg-status" id="tcg-status-card">
+    <h2>Is TCGTracking working right now?</h2>
+    <p>Live platform uptime and any active incidents, checked when you load this page.</p>
+    <div class="tcg-status-row">
+      <span class="tcg-pulse" aria-hidden="true"></span>
+      <strong id="tcg-status-text">Checking status…</strong>
+      <a href="https://status.tcgtracking.com/" target="_blank" rel="noopener noreferrer">Full status page</a>
+    </div>
+    <ul class="tcg-status-list" id="tcg-status-list"></ul>
+  </div>
+  <div class="tcg-panel tcg-help">
+    <h2>Still stuck?</h2>
+    <p>Most guides are still being written. The Discord community answers questions live, most days.</p>
+    <div class="tcg-help-actions">
+      <a class="tcg-btn tcg-btn-primary" href="https://discord.com/invite/CcZAuw22Q9">Ask on Discord</a>
+      <a class="tcg-btn tcg-btn-ghost" href="/contribute/overview/">Write or fix a guide</a>
+    </div>
+  </div>
+</section>
+
 </div>

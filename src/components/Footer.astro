@@ -1,7 +1,23 @@
 ---
-// Adds a site-wide independence disclaimer beneath Starlight's default footer.
+// Guide-page footer: a "did this help?" bar, Starlight's default footer
+// (edit link, last updated, previous/next), then the independence disclaimer.
 import Default from '@astrojs/starlight/components/Footer.astro';
+
+const DISCORD = 'https://discord.com/invite/CcZAuw22Q9';
+const route = Astro.locals.starlightRoute;
+const isSplash = route.entry.data.template === 'splash';
+const editUrl = route.editUrl?.href;
 ---
+
+{!isSplash && (
+  <div class="tcg-feedback">
+    <p>Did this page answer your question?</p>
+    <div class="tcg-feedback-actions">
+      <a class="tcg-btn tcg-btn-ghost" href={DISCORD}>Ask on Discord</a>
+      {editUrl && <a class="tcg-btn tcg-btn-ghost" href={editUrl}>Suggest an edit</a>}
+    </div>
+  </div>
+)}
 <Default {...Astro.props}><slot /></Default>
 <div class="tcg-disclaimer">
   TCGT.Help is an independent, community-run help site for users of TCGTracking.
