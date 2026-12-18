@@ -9,10 +9,15 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'TCGT.help',
-      // Custom header + footer: top nav and an independence disclaimer.
+      // Custom header (top nav, search, Discord) and footer ("did this help?" bar,
+      // independence disclaimer).
       components: {
-        SiteTitle: './src/components/SiteTitle.astro',
+        Header: './src/components/Header.astro',
         Footer: './src/components/Footer.astro',
+      },
+      // Adds an "Edit page" link to every guide, pointing at the GitHub repo.
+      editLink: {
+        baseUrl: 'https://github.com/luckynerdco/tcgt-docs/edit/main/',
       },
       // Boxed "T" brand mark shown in the header, matching the help-center design.
       logo: {
