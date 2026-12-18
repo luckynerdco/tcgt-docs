@@ -1,611 +1,769 @@
 /* ============================================================================
-   TCGTracking — Starlight theme
-   Ports the tcgt.help redesign: OKLCH single-blue accent (matching the
-   original --tcg-accent #4f8ef7), dark elevation ramp off #1a1d23, a
-   command-palette top bar, and a segmented-control / active-bar sidebar.
-   Starlight is dark by default (:root). Light overrides live under
-   :root[data-theme='light'].
+   TCGT.Help — Starlight theme (2026-12 redesign)
+   One blue accent, calm dark surfaces, Space Grotesk headings, Inter body.
+   Dark is the default (:root). Light overrides live under :root[data-theme='light'].
+   Sections:
+     1. Tokens (type, dark, light)
+     2. Base
+     3. Header (Header.astro)
+     4. Sidebar + "On this page"
+     5. Guide content (headings, links, asides, steps, cards, tables, code)
+     6. Guide footer (feedback bar, meta, previous/next, disclaimer)
+     7. Shared buttons
+     8. Homepage (index.mdx, scoped under .tcg-home)
+     9. Misc (video embed, scrollbar, reduced motion)
    ============================================================================ */
 
-/* ---- Type -------------------------------------------------------------- */
+/* ---- 1. Tokens: type + shape ------------------------------------------- */
 :root {
   --sl-font: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --sl-font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', monospace;
-  /* Display face for headings, brand, and hero — matches tcgt.help. */
   --tcg-display: 'Space Grotesk Variable', 'Inter Variable', system-ui, sans-serif;
 
-  --sl-content-width: 56rem;
-  --sl-nav-height: 3.5rem;               /* 52px topbar, matching the source */
+  --sl-content-width: 48rem;
+  --sl-nav-height: 4rem;
 
-  /* Radii, matched to the source: cards 13px, controls 7px. */
-  --tcg-radius: 13px;
-  --tcg-radius-sm: 7px;
+  --tcg-radius-lg: 18px;   /* panels */
+  --tcg-radius: 14px;      /* cards, asides, pagination */
+  --tcg-radius-sm: 10px;   /* buttons, inputs */
+  --tcg-radius-xs: 8px;    /* sidebar items, chips */
 
-  /* Shared easing curve from tcgt.help. */
   --tcg-ease: cubic-bezier(.16, 1, .3, 1);
 }
 
-/* ---- Dark (default) — exact tokens from tcgt.help shared/style.css ------ */
+/* ---- 1. Tokens: dark (default) ----------------------------------------- */
 :root {
-  /* Surfaces & borders */
-  --tcg-bg: oklch(15% 0.006 264);
-  --tcg-bg-elevated: oklch(17.5% 0.007 264);
-  --tcg-surface: oklch(19.5% 0.008 264);
-  --tcg-surface-hover: oklch(23% 0.009 264);
-  --tcg-border: oklch(28% 0.01 264 / 0.55);
-  --tcg-border-soft: oklch(28% 0.01 264 / 0.28);
+  --tcg-bg: oklch(16.5% 0.012 260);
+  --tcg-surface: oklch(20.5% 0.014 260);
+  --tcg-surface-hover: oklch(24% 0.016 260);
+  --tcg-border: oklch(32% 0.016 260);
+  --tcg-border-strong: oklch(48% 0.02 260);
 
-  /* Accent + multi-hue set */
-  --tcg-accent: oklch(68% 0.16 255);
-  --tcg-accent-dim: oklch(68% 0.16 255 / 0.14);
-  --tcg-accent-line: oklch(68% 0.16 255 / 0.35);
-  --tcg-blue: oklch(68% 0.16 255);
-  --tcg-teal: oklch(75% 0.11 190);
-  --tcg-teal-dim: oklch(75% 0.11 190 / 0.14);
-  --tcg-violet: oklch(70% 0.14 300);
-  --tcg-violet-dim: oklch(70% 0.14 300 / 0.14);
-  --tcg-success: oklch(72% 0.15 155);
-  --tcg-success-dim: oklch(72% 0.15 155 / 0.14);
-  --tcg-warn: oklch(78% 0.14 80);
-  --tcg-warn-dim: oklch(78% 0.14 80 / 0.14);
-  --tcg-danger: oklch(66% 0.19 25);
+  --tcg-accent: oklch(68% 0.16 255);            /* ≈ #4f8ef7 */
+  --tcg-accent-dim: oklch(68% 0.16 255 / 0.12);
+  --tcg-accent-line: oklch(68% 0.16 255 / 0.45);
+  --tcg-on-accent: oklch(16% 0.03 260);         /* dark text on the blue button */
 
-  /* Map Starlight's variables onto the tokens above. */
+  --tcg-success: oklch(76% 0.15 155);
+  --tcg-success-dim: oklch(76% 0.15 155 / 0.16);
+  --tcg-warn: oklch(82% 0.13 80);
+  --tcg-warn-dim: oklch(82% 0.13 80 / 0.14);
+  --tcg-danger: oklch(70% 0.18 25);
+  --tcg-danger-dim: oklch(70% 0.18 25 / 0.16);
+
+  /* Starlight variables mapped onto the tokens above. */
   --sl-color-accent-low: var(--tcg-accent-dim);
   --sl-color-accent: var(--tcg-accent);
-  --sl-color-accent-high: oklch(82% 0.10 255);
+  --sl-color-accent-high: oklch(84% 0.09 255);
 
-  --sl-color-white: oklch(93% 0.004 264);   /* text / headings */
-  --sl-color-gray-1: oklch(86% 0.006 264);
-  --sl-color-gray-2: oklch(68% 0.012 264);  /* body (text-dim) */
-  --sl-color-gray-3: oklch(58% 0.012 264);
-  --sl-color-gray-4: oklch(48% 0.012 264);  /* muted (text-faint) */
-  --sl-color-gray-5: oklch(35% 0.010 264);  /* borders */
-  --sl-color-gray-6: var(--tcg-surface);    /* elevated surfaces */
+  --sl-color-white: oklch(96% 0.005 260);    /* headings, strong text */
+  --sl-color-gray-1: oklch(88% 0.008 260);
+  --sl-color-gray-2: oklch(80% 0.012 260);   /* body text */
+  --sl-color-gray-3: oklch(72% 0.012 260);   /* secondary text */
+  --sl-color-gray-4: oklch(60% 0.014 260);
+  --sl-color-gray-5: var(--tcg-border);      /* borders */
+  --sl-color-gray-6: var(--tcg-surface);     /* raised surfaces */
   --sl-color-black: var(--tcg-bg);
 
   --sl-color-bg: var(--tcg-bg);
-  --sl-color-bg-nav: oklch(16% 0.006 264 / 0.85);
+  --sl-color-bg-nav: var(--tcg-bg);
   --sl-color-bg-sidebar: var(--tcg-bg);
   --sl-color-bg-inline-code: var(--tcg-surface-hover);
+  --sl-color-hairline-light: var(--tcg-border);
+  --sl-color-hairline: var(--tcg-border);
   --sl-color-hairline-shade: var(--tcg-border);
-  --sl-color-hairline: var(--tcg-border-soft);
 
   --sl-color-text-accent: var(--sl-color-accent-high);
-  --sl-color-text-invert: oklch(15% 0 0);
-
-  --tcg-glow: 0 0 0 1px color-mix(in oklch, var(--sl-color-accent) 38%, transparent),
-              0 10px 30px -12px color-mix(in oklch, var(--sl-color-accent) 45%, transparent);
+  --sl-color-text-invert: var(--tcg-on-accent);
 }
 
-/* ---- Light — exact tokens from tcgt.help -------------------------------- */
+/* ---- 1. Tokens: light -------------------------------------------------- */
 :root[data-theme='light'] {
-  --tcg-bg: oklch(97.5% 0.004 264);
-  --tcg-bg-elevated: oklch(100% 0 0);
-  --tcg-surface: oklch(99.2% 0.002 264);
-  --tcg-surface-hover: oklch(95% 0.006 264);
-  --tcg-border: oklch(84% 0.012 264 / 0.9);
-  --tcg-border-soft: oklch(88% 0.01 264 / 0.7);
+  --tcg-bg: oklch(98% 0.004 260);
+  --tcg-surface: oklch(100% 0 0);
+  --tcg-surface-hover: oklch(95.5% 0.006 260);
+  --tcg-border: oklch(88% 0.01 260);
+  --tcg-border-strong: oklch(70% 0.015 260);
 
-  --tcg-accent: oklch(56% 0.19 258);
-  --tcg-accent-dim: oklch(56% 0.19 258 / 0.10);
-  --tcg-accent-line: oklch(56% 0.19 258 / 0.32);
-  --tcg-blue: oklch(56% 0.19 258);
-  --tcg-teal: oklch(50% 0.11 190);
-  --tcg-teal-dim: oklch(50% 0.11 190 / 0.10);
-  --tcg-violet: oklch(53% 0.17 300);
-  --tcg-violet-dim: oklch(53% 0.17 300 / 0.10);
-  --tcg-success: oklch(52% 0.15 155);
-  --tcg-success-dim: oklch(52% 0.15 155 / 0.10);
-  --tcg-warn: oklch(58% 0.16 75);
-  --tcg-warn-dim: oklch(58% 0.16 75 / 0.10);
-  --tcg-danger: oklch(55% 0.20 25);
+  --tcg-accent: oklch(54% 0.19 258);
+  --tcg-accent-dim: oklch(54% 0.19 258 / 0.09);
+  --tcg-accent-line: oklch(54% 0.19 258 / 0.4);
+  --tcg-on-accent: oklch(100% 0 0);
+
+  --tcg-success: oklch(50% 0.15 155);
+  --tcg-success-dim: oklch(50% 0.15 155 / 0.12);
+  --tcg-warn: oklch(55% 0.15 70);
+  --tcg-warn-dim: oklch(55% 0.15 70 / 0.12);
+  --tcg-danger: oklch(53% 0.2 25);
+  --tcg-danger-dim: oklch(53% 0.2 25 / 0.1);
 
   --sl-color-accent-low: var(--tcg-accent-dim);
   --sl-color-accent: var(--tcg-accent);
-  --sl-color-accent-high: oklch(46% 0.16 258);
+  --sl-color-accent-high: oklch(44% 0.17 258);
 
-  --sl-color-white: oklch(23% 0.012 264);
-  --sl-color-gray-1: oklch(30% 0.012 264);
-  --sl-color-gray-2: oklch(42% 0.014 264);
-  --sl-color-gray-3: oklch(50% 0.013 264);
-  --sl-color-gray-4: oklch(58% 0.012 264);
-  --sl-color-gray-5: oklch(84% 0.012 264);
-  --sl-color-gray-6: var(--tcg-surface);
-  --sl-color-gray-7: oklch(99% 0.002 264);
+  --sl-color-white: oklch(20% 0.015 260);
+  --sl-color-gray-1: oklch(28% 0.014 260);
+  --sl-color-gray-2: oklch(36% 0.014 260);
+  --sl-color-gray-3: oklch(46% 0.014 260);
+  --sl-color-gray-4: oklch(56% 0.012 260);
+  --sl-color-gray-5: var(--tcg-border);
+  --sl-color-gray-6: var(--tcg-surface-hover);
+  --sl-color-gray-7: oklch(99% 0.002 260);
   --sl-color-black: oklch(100% 0 0);
 
   --sl-color-bg: var(--tcg-bg);
-  --sl-color-bg-nav: oklch(98% 0.003 264 / 0.85);
+  --sl-color-bg-nav: var(--tcg-bg);
   --sl-color-bg-sidebar: var(--tcg-bg);
   --sl-color-bg-inline-code: var(--tcg-surface-hover);
+  --sl-color-hairline-light: var(--tcg-border);
+  --sl-color-hairline: var(--tcg-border);
   --sl-color-hairline-shade: var(--tcg-border);
-  --sl-color-hairline: var(--tcg-border-soft);
 
-  --sl-color-text-invert: oklch(100% 0 0);
-
-  --tcg-glow: 0 0 0 1px color-mix(in oklch, var(--sl-color-accent) 25%, transparent),
-              0 10px 30px -14px color-mix(in oklch, var(--sl-color-accent) 30%, transparent);
+  --sl-color-text-invert: var(--tcg-on-accent);
 }
 
-/* ---- Ambient body glow (accent top-left, violet top-right) ------------- */
-body {
-  background:
-    radial-gradient(ellipse 900px 500px at 15% -10%, oklch(68% 0.16 255 / 0.10), transparent 60%),
-    radial-gradient(ellipse 700px 400px at 100% 0%, oklch(70% 0.14 300 / 0.06), transparent 55%),
-    var(--sl-color-bg);
-  background-attachment: fixed;
-}
-:root[data-theme='light'] body {
-  background:
-    radial-gradient(ellipse 900px 500px at 15% -10%, oklch(68% 0.16 255 / 0.05), transparent 60%),
-    radial-gradient(ellipse 700px 400px at 100% 0%, oklch(70% 0.14 300 / 0.035), transparent 55%),
-    var(--sl-color-bg);
-  background-attachment: fixed;
+/* ---- 2. Base ----------------------------------------------------------- */
+body { background: var(--sl-color-bg); }
+
+:where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--sl-color-accent);
+  outline-offset: 3px;
+  border-radius: var(--tcg-radius-xs);
 }
 
-/* ---- Command bar (top nav) --------------------------------------------- */
+/* ---- 3. Header --------------------------------------------------------- */
 .header {
-  border-bottom: 1px solid var(--sl-color-hairline);
-  background: color-mix(in oklch, var(--sl-color-bg-nav) 82%, transparent);
-  backdrop-filter: saturate(1.4) blur(12px);
-  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  border-bottom: 1px solid var(--tcg-border);
+  background: color-mix(in srgb, var(--tcg-bg) 90%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
-
-/* Make the site title feel like a mark, not just text. */
+.tcg-header {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  height: 100%;
+}
+.tcg-header-title { display: flex; min-width: 0; overflow: clip; padding: 0.25rem; margin: -0.25rem; }
 .site-title {
   font-family: var(--tcg-display);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-weight: 700;
+  font-size: 1.2rem;
+  letter-spacing: -0.02em;
+  color: var(--sl-color-white);
+}
+.site-title img { height: 1.9rem; width: auto; }
+
+.tcg-topnav { display: none; gap: 0.25rem; }
+.tcg-topnav a {
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--tcg-radius-xs);
+  font-size: 0.94rem;
+  font-weight: 500;
+  color: var(--sl-color-gray-3);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color .15s var(--tcg-ease), background .15s var(--tcg-ease);
+}
+.tcg-topnav a:hover { color: var(--sl-color-white); background: var(--tcg-surface); }
+.tcg-topnav a[aria-current='true'] { color: var(--sl-color-white); background: var(--tcg-surface); }
+
+.tcg-header-right {
+  margin-inline-start: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.tcg-header .tcg-header-discord, .tcg-header .tcg-header-theme { display: none; }
+
+/* Search button → a quiet pill with the shortcut shown. */
+site-search button[data-open-modal] {
+  border: 1px solid var(--tcg-border);
+  border-radius: var(--tcg-radius-sm);
+  background: var(--tcg-surface);
+  color: var(--sl-color-gray-3);
+  transition: border-color .15s ease;
+}
+site-search button[data-open-modal]:hover { border-color: var(--tcg-border-strong); color: var(--sl-color-white); }
+site-search button[data-open-modal] kbd {
+  background: transparent;
+  border: 1px solid var(--tcg-border);
+  border-radius: 6px;
+  font-family: var(--sl-font-mono);
+  font-size: 0.72rem;
 }
 
-/* Headings ride the display face, like the help center. */
-.sl-markdown-content :is(h1, h2, h3, h4),
-.hero h1,
-.tcg-home :is(h1, h2, h3) {
+@media (min-width: 50rem) {
+  .tcg-header .tcg-header-theme { display: flex; }
+  .tcg-header-right site-search { width: 15rem; }
+  site-search button[data-open-modal] { height: 2.5rem; }
+}
+@media (min-width: 64rem) {
+  .tcg-topnav { display: flex; }
+  .tcg-header .tcg-header-discord { display: inline-flex; }
+}
+
+/* Theme switch: match the button style. */
+starlight-theme-select select {
+  border-radius: var(--tcg-radius-sm);
+}
+
+/* ---- 4. Sidebar -------------------------------------------------------- */
+.sidebar-content { --sl-sidebar-item-padding-inline: 0.65rem; }
+.sidebar-content .large,
+.sidebar-content summary .group-label .large {
+  font-family: var(--tcg-display);
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--sl-color-white);
+}
+.sidebar-content a {
+  border: 1px solid transparent;
+  border-radius: var(--tcg-radius-xs);
+  color: var(--sl-color-gray-3);
+  font-size: 0.92rem;
+}
+.sidebar-content a:hover { color: var(--sl-color-white); background: var(--tcg-surface); }
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover {
+  color: var(--sl-color-white);
+  font-weight: 500;
+  background: color-mix(in srgb, var(--tcg-accent) 10%, var(--tcg-surface));
+  border-color: var(--tcg-accent);
+}
+.sidebar-content ul ul { border-inline-start-color: var(--tcg-border); }
+
+/* "On this page" */
+.right-sidebar-panel h2 {
+  font-family: var(--tcg-display);
+  font-size: 0.92rem;
+  color: var(--sl-color-white);
+}
+starlight-toc a { color: var(--sl-color-gray-3); }
+starlight-toc a:hover { color: var(--sl-color-white); }
+starlight-toc a[aria-current='true'] {
+  color: var(--sl-color-white);
+  box-shadow: inset 2px 0 0 var(--sl-color-accent);
+}
+
+/* ---- 5. Guide content -------------------------------------------------- */
+.content-panel h1#_top {
+  font-family: var(--tcg-display);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+}
+.sl-markdown-content :is(h1, h2, h3, h4, h5) {
   font-family: var(--tcg-display);
   font-weight: 600;
+  letter-spacing: -0.02em;
 }
+.sl-markdown-content h2 { margin-top: 2.75rem; }
 
-/* ---- Search → command palette trigger ---------------------------------- */
-/* Style Starlight's search button as a segmented command-bar pill. */
-site-search button[data-open-modal] {
-  border: 1px solid var(--sl-color-hairline);
-  border-radius: var(--tcg-radius);
-  background: color-mix(in oklch, var(--sl-color-gray-6) 40%, transparent);
-  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
-}
-site-search button[data-open-modal]:hover {
-  border-color: color-mix(in oklch, var(--sl-color-accent) 55%, var(--sl-color-hairline));
-  background: color-mix(in oklch, var(--sl-color-gray-6) 65%, transparent);
-}
-site-search button[data-open-modal] kbd {
-  background: color-mix(in oklch, var(--sl-color-gray-5) 40%, transparent);
-  border-radius: var(--tcg-radius-sm);
-  font-family: var(--sl-font-mono);
-  font-size: 0.7rem;
-}
-
-/* ---- Sidebar: active-item indicator bar -------------------------------- */
-.sidebar-content a[aria-current='page'] {
-  position: relative;
-  background: var(--sl-color-accent-low);
-  color: var(--sl-color-white);
-  font-weight: 560;
-  border-radius: var(--tcg-radius-sm);
-}
-.sidebar-content a[aria-current='page']::before {
-  content: '';
-  position: absolute;
-  left: -0.5rem;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 3px;
-  height: 1.15em;
-  border-radius: 999px;
-  background: var(--sl-color-accent);
-}
-.sidebar-content a:hover {
-  border-radius: var(--tcg-radius-sm);
-}
-/* Group headings as quiet uppercase labels. */
-.sidebar-content summary,
-.sidebar-content > ul > li > details > summary,
-.sidebar-content .top-level > li > span {
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-size: 0.72rem;
-  color: var(--sl-color-gray-3);
-}
-
-/* ---- Segmented control (theme select, tabs) ---------------------------- */
-starlight-theme-select select,
-.right-sidebar select {
-  border-radius: var(--tcg-radius);
-  border: 1px solid var(--sl-color-hairline);
-}
-
-/* Starlight <Tabs> read as a real segmented control. */
-.tab > [role='tab'] {
-  border-radius: var(--tcg-radius-sm);
-  transition: color 0.15s ease, background 0.15s ease;
-}
-.tab > [role='tab'][aria-selected='true'] {
-  background: var(--sl-color-accent-low);
-  border-color: transparent;
-  color: var(--sl-color-white);
-}
-
-/* ---- Links, focus, headings -------------------------------------------- */
 .sl-markdown-content a:not(:where(.not-content *)) {
+  color: var(--sl-color-text-accent);
   text-underline-offset: 0.2em;
-  text-decoration-color: color-mix(in oklch, var(--sl-color-accent) 45%, transparent);
-  transition: text-decoration-color 0.15s ease, color 0.15s ease;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, var(--sl-color-accent) 55%, transparent);
 }
 .sl-markdown-content a:not(:where(.not-content *)):hover {
+  text-decoration-thickness: 2px;
   text-decoration-color: var(--sl-color-accent);
 }
 
-/* A designed focus ring, not the browser default. */
-:where(a, button, input, select, textarea, summary):focus-visible {
-  outline: 2px solid var(--sl-color-accent);
-  outline-offset: 2px;
-  border-radius: var(--tcg-radius-sm);
-}
-
-.sl-markdown-content :is(h1, h2, h3) {
-  letter-spacing: -0.018em;
-}
-
-/* ---- Cards & asides tuned to the palette ------------------------------- */
-.card {
-  border: 1px solid var(--sl-color-hairline);
-  border-radius: var(--tcg-radius);
-  background: color-mix(in oklch, var(--sl-color-gray-6) 30%, transparent);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
-}
-.card:hover {
-  border-color: color-mix(in oklch, var(--sl-color-accent) 45%, var(--sl-color-hairline));
-  box-shadow: var(--tcg-glow);
-}
-
+/* Asides: full border, soft tint, colored title. */
 .starlight-aside {
+  --tcg-aside: var(--tcg-accent);
+  border: 1px solid color-mix(in srgb, var(--tcg-aside) 45%, var(--tcg-border));
   border-radius: var(--tcg-radius);
-  border-inline-start-width: 3px;
+  background: color-mix(in srgb, var(--tcg-aside) 7%, var(--tcg-surface));
+  padding: 1rem 1.15rem;
 }
-.starlight-aside--tip { --sl-color-asides-text-accent: var(--sl-color-accent-high); }
-.starlight-aside--caution { --sl-color-asides-text-accent: var(--tcg-warn); }
-.starlight-aside--danger { --sl-color-asides-text-accent: var(--tcg-danger); }
+.starlight-aside--note { --tcg-aside: var(--tcg-accent); }
+.starlight-aside--tip { --tcg-aside: var(--tcg-success); }
+.starlight-aside--caution { --tcg-aside: var(--tcg-warn); }
+.starlight-aside--danger { --tcg-aside: var(--tcg-danger); }
+.starlight-aside__title {
+  color: var(--tcg-aside);
+  font-family: var(--tcg-display);
+  font-weight: 600;
+}
 
-/* ---- Code blocks ------------------------------------------------------- */
-.expressive-code .frame {
-  border-radius: var(--tcg-radius);
+/* Steps: numbered rail like the homepage's seller's day. */
+.sl-steps { --bullet-size: 2rem; }
+.sl-steps > li { padding-inline-start: 3rem; padding-bottom: 1.25rem; }
+.sl-steps > li::before {
+  font-family: var(--tcg-display);
+  font-size: 0.85rem;
+  font-weight: 600;
+  background-color: var(--tcg-surface-hover);
+  box-shadow: inset 0 0 0 1px var(--tcg-border-strong);
 }
+.sl-steps > li::after {
+  width: 2px;
+  inset-inline-start: calc((var(--bullet-size) - 2px) / 2);
+  background-color: var(--tcg-border);
+}
+
+/* Cards and link cards. */
+.card,
+.sl-link-card {
+  border: 1px solid var(--tcg-border);
+  border-radius: var(--tcg-radius);
+  background: var(--tcg-surface);
+  box-shadow: none;
+  transition: border-color .15s ease, background .15s ease;
+}
+.card:hover,
+.sl-link-card:hover {
+  border-color: var(--tcg-accent);
+  background: color-mix(in srgb, var(--tcg-accent) 6%, var(--tcg-surface));
+}
+.card .title,
+.sl-link-card .title { font-family: var(--tcg-display); font-weight: 600; }
+
+/* Tabs as a segmented control. */
+.tab > [role='tab'] { border-radius: var(--tcg-radius-xs) var(--tcg-radius-xs) 0 0; }
+.tab > [role='tab'][aria-selected='true'] { color: var(--sl-color-white); }
+
+/* Tables: bordered and rounded. */
+.sl-markdown-content table:not(:where(.not-content *)) {
+  display: table;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--tcg-border);
+  border-radius: var(--tcg-radius);
+  overflow: hidden;
+}
+.sl-markdown-content :is(th, td):not(:where(.not-content *)) {
+  border: 0;
+  border-bottom: 1px solid var(--tcg-border);
+  padding: 0.75rem 1rem;
+}
+.sl-markdown-content tr:last-child td:not(:where(.not-content *)) { border-bottom: 0; }
+.sl-markdown-content th:not(:where(.not-content *)) {
+  background: var(--tcg-surface);
+  font-family: var(--tcg-display);
+  color: var(--sl-color-gray-3);
+}
+
+/* Code. */
+.expressive-code .frame { border-radius: var(--tcg-radius); }
 .sl-markdown-content code:not(:where(.not-content *)) {
-  border: 1px solid var(--sl-color-hairline);
-  border-radius: var(--tcg-radius-sm);
-  padding: 0.15em 0.4em;
+  border: 1px solid var(--tcg-border);
+  border-radius: 6px;
+  padding: 0.1em 0.4em;
 }
 
-/* ---- Hero (splash homepage) -------------------------------------------- */
-.hero h1 {
-  letter-spacing: -0.03em;
-}
-.hero .actions a[data-variant='primary'] {
+/* <details> (FAQ). */
+.sl-markdown-content details:not(:where(.not-content *)) {
+  border: 1px solid var(--tcg-border);
   border-radius: var(--tcg-radius);
-  box-shadow: var(--tcg-glow);
+  background: var(--tcg-surface);
+  padding: 0.75rem 1rem;
+}
+.sl-markdown-content details:not(:where(.not-content *)) summary {
+  font-weight: 600;
+  color: var(--sl-color-white);
+  cursor: pointer;
 }
 
-/* ---- Custom scrollbar -------------------------------------------------- */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--sl-color-gray-5) transparent;
+/* ---- 6. Guide footer --------------------------------------------------- */
+.tcg-feedback {
+  margin-top: 3.5rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--tcg-border);
+  border-radius: var(--tcg-radius);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
 }
-*::-webkit-scrollbar { width: 10px; height: 10px; }
-*::-webkit-scrollbar-thumb {
-  background: var(--sl-color-gray-5);
-  border-radius: 999px;
-  border: 2px solid var(--sl-color-bg);
-}
-*::-webkit-scrollbar-thumb:hover { background: var(--sl-color-gray-4); }
+.tcg-feedback p { margin: 0; font-weight: 500; color: var(--sl-color-white); }
+.tcg-feedback-actions { margin-inline-start: auto; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.tcg-feedback .tcg-btn { height: 2.5rem; font-size: 0.88rem; }
 
-/* ---- Respect reduced motion -------------------------------------------- */
-@media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation: none !important; }
+footer .meta { color: var(--sl-color-gray-3); }
+
+.pagination-links a {
+  border: 1px solid var(--tcg-border);
+  border-radius: var(--tcg-radius);
+  box-shadow: none;
+  background: transparent;
+  color: var(--sl-color-gray-3);
+  transition: border-color .15s ease, background .15s ease;
+}
+.pagination-links a:hover {
+  border-color: var(--tcg-accent);
+  background: var(--tcg-surface);
+}
+.pagination-links .link-title {
+  font-family: var(--tcg-display);
+  font-weight: 600;
+  font-size: 1.1rem;
 }
 
-/* ========================================================================
-   HOME PAGE — echoes the tcgt.help help-center layout
-   (hero eyebrow + stat strip + bento cards + numbered guide list + Discord)
-   Scoped under .tcg-home so none of this touches the docs pages.
-   ======================================================================== */
-.tcg-home { max-width: 60rem; margin-inline: auto; }
+.tcg-disclaimer {
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--tcg-border);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--sl-color-gray-3);
+}
+
+/* ---- 7. Shared buttons ------------------------------------------------- */
+.tcg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 2.75rem;
+  padding: 0 1.1rem;
+  border-radius: var(--tcg-radius-sm);
+  border: 1px solid transparent;
+  font: 600 0.94rem/1 var(--sl-font);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease;
+}
+.tcg-btn-primary { background: var(--tcg-accent); color: var(--tcg-on-accent); }
+.tcg-btn-primary:hover { background: color-mix(in srgb, var(--tcg-accent) 88%, white); color: var(--tcg-on-accent); }
+.tcg-btn-ghost { border-color: var(--tcg-border); color: var(--sl-color-white); background: transparent; }
+.tcg-btn-ghost:hover { border-color: var(--tcg-border-strong); background: var(--tcg-surface); color: var(--sl-color-white); }
+.header .tcg-btn { height: 2.5rem; font-size: 0.88rem; }
+
+/* ---- 8. Homepage ------------------------------------------------------- */
+.tcg-home { color: var(--sl-color-gray-2); }
+.tcg-home :is(h1, h2, h3) {
+  font-family: var(--tcg-display);
+  color: var(--sl-color-white);
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.tcg-home p { margin: 0; }
+.tcg-home a:not(.tcg-btn) { color: inherit; }
 
 /* Hero */
-.tcg-hero { padding: 1rem 0 2.5rem; }
-.tcg-eyebrow {
-  display: inline-flex; align-items: center; gap: 0.5rem;
-  font-size: 0.8rem; font-weight: 600; letter-spacing: 0.02em;
-  color: var(--sl-color-accent-high);
-  background: var(--sl-color-accent-low);
-  border: 1px solid var(--tcg-accent-line);
-  padding: 0.35rem 0.75rem; border-radius: 999px; margin-bottom: 1.1rem;
-}
-.tcg-eyebrow svg { width: 15px; height: 15px; }
-.tcg-hero h1 {
-  font-family: var(--tcg-display); font-weight: 600;
-  font-size: clamp(2rem, 4vw + 1rem, 3.1rem); line-height: 1.08;
-  letter-spacing: -0.03em; margin: 0 0 0.8rem;
-}
-.tcg-hero p.tcg-sub {
-  font-size: 1.1rem; color: var(--sl-color-gray-2);
-  max-width: 40rem; margin: 0 0 1.5rem;
-}
-/* Stat strip */
-.tcg-stats { display: flex; flex-wrap: wrap; gap: 2.2rem; margin-top: 1.8rem; }
-.tcg-stat b {
-  display: block; font-family: var(--tcg-display); font-weight: 600;
-  font-size: 1.7rem; letter-spacing: -0.02em; color: var(--sl-color-white);
-}
-.tcg-stat span { font-size: 0.85rem; color: var(--sl-color-gray-3); }
-
-/* Section head */
-.tcg-sec-head { margin: 2.5rem 0 1.1rem; }
-.tcg-sec-head h2 {
-  font-family: var(--tcg-display); font-weight: 600; font-size: 1.35rem;
-  letter-spacing: -0.02em; margin: 0; border: 0; padding: 0;
-}
-
-/* Bento card grid */
-.tcg-bento {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;
-}
-.tcg-bento .tcg-card { grid-column: span 1; }
-.tcg-bento .span-2 { grid-column: span 2; }
-.tcg-bento .span-3 { grid-column: span 3; }
-.tcg-card {
-  display: block; padding: 1.25rem; border-radius: var(--tcg-radius);
-  border: 1px solid var(--tcg-border-soft);
-  background: var(--tcg-surface);
-  transition: border-color 0.18s var(--tcg-ease), background 0.18s var(--tcg-ease), transform 0.18s var(--tcg-ease);
-  text-decoration: none; color: inherit;
-}
-.tcg-card:hover {
-  border-color: var(--tcg-border);
-  background: var(--tcg-surface-hover);
-  transform: translateY(-2px);
-}
-.tcg-card h3 {
-  font-family: var(--tcg-display); font-weight: 600; font-size: 1rem;
-  margin: 0.85rem 0 0.35rem; letter-spacing: -0.01em;
-}
-.tcg-card p { font-size: 0.86rem; color: var(--sl-color-gray-2); margin: 0; line-height: 1.5; }
-.tcg-ic {
-  width: 34px; height: 34px; border-radius: 9px;
-  display: grid; place-items: center;
-}
-.tcg-ic svg { width: 17px; height: 17px; }
-.ic-blue    { background: var(--tcg-accent-dim);  color: var(--tcg-accent); }
-.ic-teal    { background: var(--tcg-teal-dim);    color: var(--tcg-teal); }
-.ic-success { background: var(--tcg-success-dim); color: var(--tcg-success); }
-.ic-violet  { background: var(--tcg-violet-dim);  color: var(--tcg-violet); }
-.ic-warn    { background: var(--tcg-warn-dim);    color: var(--tcg-warn); }
-.tcg-mini { margin-top: 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
-.tcg-mini span {
-  display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem;
-  color: var(--sl-color-gray-2);
-}
-.tcg-mini span svg { width: 15px; height: 15px; flex: none; color: var(--sl-color-accent); }
-/* Safety net: no stray SVG in the home layout should ever balloon. */
-.tcg-home svg { flex: none; }
-.tcg-badge {
-  display: inline-block; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.04em;
-  text-transform: uppercase; padding: 0.2rem 0.55rem; border-radius: 999px;
-  background: color-mix(in oklch, var(--tcg-warn) 20%, transparent); color: var(--tcg-warn);
-  margin-top: 0.7rem;
-}
-
-/* Numbered "most read" guide list */
-.tcg-guides { display: flex; flex-direction: column; gap: 0.5rem; }
-.tcg-grow {
-  display: flex; align-items: center; gap: 1rem; padding: 0.9rem 1.1rem;
-  border: 1px solid var(--tcg-border-soft); border-radius: var(--tcg-radius);
-  background: var(--tcg-surface); text-decoration: none; color: inherit;
-  transition: border-color 0.15s var(--tcg-ease), background 0.15s var(--tcg-ease);
-}
-.tcg-grow:hover {
-  border-color: var(--tcg-border);
-  background: var(--tcg-surface-hover);
-}
-.tcg-gnum {
-  font-family: var(--tcg-display); font-weight: 600; font-size: 0.95rem;
-  color: var(--sl-color-gray-4); min-width: 1.5rem;
-}
-.tcg-grow .gt { font-weight: 550; font-size: 0.95rem; }
-.tcg-grow .gd { font-size: 0.83rem; color: var(--sl-color-gray-3); margin-top: 0.1rem; }
-.tcg-grow .grow-body { flex: 1; }
-.tcg-gtag {
-  font-size: 0.7rem; font-weight: 600; padding: 0.2rem 0.5rem; border-radius: 999px;
-  background: oklch(28% 0.008 264 / 0.6);
-  color: var(--sl-color-gray-2);
-}
-.tcg-gtag.hot { background: var(--tcg-success-dim); color: var(--tcg-success); }
-.tcg-grow .chev { width: 17px; height: 17px; color: var(--sl-color-gray-4); }
-
-/* Community / Discord strip */
-.tcg-community {
-  display: flex; align-items: center; gap: 1.1rem; margin-top: 2.5rem;
-  padding: 1.4rem 1.6rem; border-radius: var(--tcg-radius);
-  border: 1px solid var(--tcg-border-soft);
-  background: linear-gradient(120deg, var(--tcg-violet-dim), var(--tcg-accent-dim));
-}
-.tcg-community .cc-ic {
-  width: 44px; height: 44px; border-radius: 11px; display: grid; place-items: center;
-  background: oklch(20% 0.008 264); color: var(--tcg-violet);
-}
-.tcg-community .cc-ic svg { width: 22px; height: 22px; }
-.tcg-community h4 { font-family: var(--tcg-display); font-weight: 600; margin: 0; font-size: 1rem; }
-.tcg-community p { margin: 0.15rem 0 0; font-size: 0.88rem; color: var(--sl-color-gray-3); }
-.tcg-community .cc-spacer { flex: 1; }
-.tcg-cta {
-  display: inline-flex; align-items: center; gap: 0.5rem; white-space: nowrap;
-  font-weight: 600; font-size: 0.9rem; padding: 0.6rem 1rem; border-radius: var(--tcg-radius);
-  background: linear-gradient(155deg, oklch(70% 0.17 255), oklch(62% 0.17 258));
-  color: oklch(15% 0 0); text-decoration: none;
-  box-shadow: 0 1px 0 oklch(100% 0 0 / .25) inset, 0 6px 16px oklch(68% 0.16 255 / .28);
-  transition: filter 0.15s var(--tcg-ease), transform 0.12s var(--tcg-ease);
-}
-.tcg-cta:hover { filter: brightness(1.06); transform: translateY(-1px); }
-
-@media (max-width: 50rem) {
-  .tcg-bento { grid-template-columns: 1fr; }
-  .tcg-bento .span-2, .tcg-bento .span-3 { grid-column: span 1; }
-  .tcg-community { flex-wrap: wrap; }
-}
-
-/* ========================================================================
-   TOP NAV (SiteTitle override) — horizontal links in the header
-   ======================================================================== */
-.tcg-brandnav { display: flex; align-items: center; gap: 1.25rem; min-width: 0; }
-.top-nav { display: none; align-items: center; gap: 2px; }
-.top-nav a {
-  padding: 7px 12px; border-radius: 6px; font-size: 0.82rem; font-weight: 500;
-  color: var(--sl-color-gray-2); white-space: nowrap; text-decoration: none;
-  transition: color .15s var(--tcg-ease), background .15s var(--tcg-ease);
-}
-.top-nav a:hover { color: var(--sl-color-white); background: var(--tcg-surface-hover); }
-.top-nav a.active { color: var(--sl-color-white); background: var(--tcg-surface); }
-/* Only show the top nav where there's room; the sidebar covers mobile. */
-@media (min-width: 72rem) { .top-nav { display: flex; } }
-
-/* ========================================================================
-   UNIFORM CARD SECTIONS — small equal cards, grouped by section
-   ======================================================================== */
-.tcg-section { margin-top: 2.25rem; }
-/* A soft divider between sections for clear separation. */
-.tcg-section + .tcg-section { padding-top: 2.25rem; border-top: 1px solid var(--tcg-border-soft); }
-
-.tcg-grid {
+.tcg-hero {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 3.5rem;
+  align-items: start;
+  padding: 2.5rem 0 4rem;
+}
+.tcg-hero::before {
+  content: '';
+  position: absolute;
+  inset: -2rem -4rem 0;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(ellipse 45% 60% at 80% 30%, color-mix(in srgb, var(--tcg-accent) 12%, transparent), transparent 70%);
+}
+.tcg-independent {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  padding: 0.3rem 0.8rem 0.3rem 0.55rem;
+  border: 1px solid var(--tcg-border);
+  border-radius: 999px;
+  font-size: 0.88rem;
+  color: var(--sl-color-gray-3);
+}
+.tcg-independent i { width: 8px; height: 8px; border-radius: 50%; background: var(--tcg-accent); }
+.tcg-hero h1 {
+  font-size: clamp(2.5rem, 4.6vw, 4rem);
+  line-height: 1.02;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  max-width: 12ch;
+}
+.tcg-hero h1 em { font-style: normal; color: var(--tcg-accent); }
+.tcg-lede { font-size: 1.12rem; line-height: 1.6; max-width: 46ch; margin: 1.4rem 0 2rem !important; }
+
+.tcg-bigsearch {
+  position: relative;
+  display: flex;
+  align-items: center;
   gap: 0.85rem;
+  width: 100%;
+  max-width: 35rem;
+  height: 3.75rem;
+  padding: 0 0.5rem 0 1.1rem;
+  border-radius: var(--tcg-radius);
+  border: 1px solid var(--tcg-border-strong);
+  background: var(--tcg-surface);
+  color: var(--sl-color-gray-3);
+  font: 500 1.02rem var(--sl-font);
+  text-align: start;
+  cursor: text;
+  transition: border-color .15s ease, box-shadow .15s ease;
 }
-.tcg-scard {
-  display: flex; flex-direction: column; gap: 0.3rem;
-  padding: 1.15rem 1.2rem; border-radius: var(--tcg-radius);
-  background: var(--tcg-surface); border: 1px solid var(--tcg-border-soft);
-  text-decoration: none; color: inherit;
-  transition: border-color .16s var(--tcg-ease), background .16s var(--tcg-ease), transform .16s var(--tcg-ease);
+.tcg-bigsearch:hover { border-color: var(--tcg-accent); box-shadow: 0 0 0 4px var(--tcg-accent-dim); }
+.tcg-bigsearch svg { flex: none; }
+.tcg-bigsearch-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tcg-bigsearch-go { flex: none; }
+
+.tcg-quick { margin-top: 1.25rem; max-width: 35rem; }
+.tcg-quick p { font-size: 0.88rem; color: var(--sl-color-gray-3); margin-bottom: 0.6rem; }
+.tcg-quick ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.tcg-quick a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--tcg-border);
+  border-radius: 999px;
+  background: var(--tcg-surface);
+  color: var(--sl-color-white);
+  font-size: 0.88rem;
+  text-decoration: none;
 }
-.tcg-scard:hover {
-  border-color: var(--tcg-border); background: var(--tcg-surface-hover);
-  transform: translateY(-2px);
+.tcg-quick a:hover { border-color: var(--tcg-accent); }
+
+/* Seller's day rail */
+.tcg-day {
+  background: var(--tcg-surface);
+  border: 1px solid var(--tcg-border);
+  border-radius: var(--tcg-radius-lg);
+  padding: 1.6rem 1.6rem 0.6rem;
+  box-shadow: 0 30px 60px -30px oklch(0% 0 0 / 0.45);
 }
-.tcg-emoji { font-size: 1.4rem; line-height: 1; margin-bottom: 0.5rem; }
-.tcg-scard b {
-  font-family: var(--tcg-display); font-weight: 600; font-size: 0.95rem;
-  letter-spacing: -0.01em; color: var(--sl-color-white);
-  display: flex; align-items: center; gap: 0.5rem;
+.tcg-day h2 { font-size: 1.12rem; font-weight: 600; }
+.tcg-day > p { margin: 0.25rem 0 1.1rem; font-size: 0.88rem; color: var(--sl-color-gray-3); }
+.tcg-day ol { list-style: none; margin: 0; padding: 0; }
+.tcg-day li { position: relative; padding: 0 0 1.1rem 2.75rem; }
+.tcg-day li::before {
+  content: '';
+  position: absolute;
+  left: 13px; top: 30px; bottom: 0;
+  width: 2px;
+  background: var(--tcg-border);
 }
-.tcg-scard .tcg-sd { font-size: 0.83rem; color: var(--sl-color-gray-2); line-height: 1.5; }
-.tcg-inline-badge {
-  font-size: 0.6rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
-  padding: 0.15rem 0.45rem; border-radius: 999px;
-  background: var(--tcg-warn-dim); color: var(--tcg-warn);
+.tcg-day li:last-child::before { display: none; }
+.tcg-step-num {
+  position: absolute; left: 0; top: 0;
+  width: 28px; height: 28px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--tcg-border-strong);
+  background: var(--tcg-surface-hover);
+  color: var(--sl-color-white);
+  font: 600 0.8rem var(--tcg-display);
+}
+.tcg-day li:first-child .tcg-step-num { background: var(--tcg-accent); border-color: var(--tcg-accent); color: var(--tcg-on-accent); }
+.tcg-step {
+  display: block;
+  margin: -0.15rem -0.6rem 0;
+  padding: 0.15rem 0.6rem 0.5rem;
+  border-radius: var(--tcg-radius-sm);
+  text-decoration: none;
+}
+.tcg-step:hover { background: var(--tcg-surface-hover); }
+.tcg-step-title { display: block; font: 600 1rem var(--tcg-display); color: var(--sl-color-white); }
+.tcg-step-title span { color: var(--sl-color-gray-4); transition: color .15s ease; }
+.tcg-step:hover .tcg-step-title span { color: var(--tcg-accent); }
+.tcg-step-sub { display: block; font-size: 0.88rem; color: var(--sl-color-gray-3); }
+
+/* Section scaffolding */
+.tcg-block { padding: 4rem 0; border-top: 1px solid var(--tcg-border); }
+.tcg-block-head { margin-bottom: 2rem; }
+.tcg-block-head h2 { font-size: 2rem; font-weight: 600; }
+.tcg-block-head p { margin-top: 0.5rem; color: var(--sl-color-gray-3); max-width: 56ch; }
+
+/* Postage picker */
+.tcg-postage { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 1.5rem; }
+.tcg-postage fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 0.75rem; align-content: start; }
+.tcg-postage legend { font: 600 1rem var(--tcg-display); color: var(--sl-color-white); margin-bottom: 0.75rem; padding: 0; }
+.tcg-opt { position: relative; }
+.tcg-opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.tcg-opt label {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--tcg-border);
+  border-radius: var(--tcg-radius);
+  background: var(--tcg-surface);
+  cursor: pointer;
+  transition: border-color .15s ease, background .15s ease;
+}
+.tcg-opt label:hover { border-color: var(--tcg-border-strong); }
+.tcg-opt input:checked + label { border-color: var(--tcg-accent); background: color-mix(in srgb, var(--tcg-accent) 8%, var(--tcg-surface)); }
+.tcg-opt input:focus-visible + label { outline: 2px solid var(--tcg-accent); outline-offset: 3px; }
+.tcg-pkg { color: var(--sl-color-gray-2); justify-self: center; }
+.tcg-pkg-accent { fill: var(--tcg-accent); }
+.tcg-pkg-tape { stroke: var(--tcg-accent); }
+.tcg-opt-t { display: block; font: 600 1rem var(--tcg-display); color: var(--sl-color-white); }
+.tcg-opt-d { display: block; font-size: 0.88rem; color: var(--sl-color-gray-3); }
+
+.tcg-answer {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 1.9rem;
+  border: 1px solid var(--tcg-border);
+  border-radius: var(--tcg-radius-lg);
+  background: var(--tcg-surface);
+}
+.tcg-answer[hidden] { display: none; }
+.tcg-kicker { font-size: 0.88rem; color: var(--sl-color-gray-3); }
+.tcg-answer h3 { font-size: 1.75rem; margin: 0.35rem 0 0.75rem; }
+.tcg-answer p { max-width: 52ch; margin-bottom: 1.5rem; }
+.tcg-actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+
+/* Guide index */
+.tcg-index {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  border: 1px solid var(--tcg-border);
+  border-radius: var(--tcg-radius-lg);
+  overflow: hidden;
+  gap: 1px;
+  background: var(--tcg-border);
+}
+.tcg-index a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1.5rem;
+  background: var(--tcg-bg);
+  text-decoration: none;
+  transition: background .15s ease;
+}
+.tcg-index a:hover { background: var(--tcg-surface); }
+.tcg-index h3 { font-size: 1.12rem; font-weight: 600; display: flex; align-items: center; gap: 0.6rem; }
+.tcg-index p { font-size: 0.92rem; color: var(--sl-color-gray-3); }
+.tcg-go {
+  margin-top: auto;
+  padding-top: 0.6rem;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--sl-color-gray-3);
+  transition: color .15s ease, translate .2s var(--tcg-ease);
+}
+.tcg-index a:hover .tcg-go { color: var(--tcg-accent); translate: 3px 0; }
+.tcg-index .tcg-index-feature { grid-row: span 2; background: var(--tcg-surface); }
+.tcg-index .tcg-index-feature:hover { background: var(--tcg-surface-hover); }
+.tcg-index-feature h3 { font-size: 1.6rem; }
+.tcg-feature-steps { list-style: none; margin: 0.9rem 0 0; padding: 0; display: grid; gap: 0.5rem; }
+.tcg-feature-steps li { display: flex; gap: 0.65rem; align-items: baseline; font-size: 0.92rem; color: var(--sl-color-white); }
+.tcg-feature-steps li span { color: var(--tcg-accent); font: 600 0.8rem var(--tcg-display); }
+.tcg-tag {
+  font: 600 0.75rem var(--sl-font);
+  letter-spacing: 0;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--tcg-warn) 40%, transparent);
+  background: var(--tcg-warn-dim);
+  color: var(--tcg-warn);
 }
 
-/* ---- Independence disclaimers ------------------------------------------ */
-.tcg-home-disclaimer {
-  margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--tcg-border-soft);
-  font-size: 0.78rem; color: var(--sl-color-gray-4); line-height: 1.55; max-width: 46rem;
+/* Status + help */
+.tcg-split { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 1.5rem; }
+.tcg-panel {
+  padding: 1.75rem;
+  border: 1px solid var(--tcg-border);
+  border-radius: var(--tcg-radius-lg);
+  background: var(--tcg-surface);
 }
-.tcg-disclaimer {
-  max-width: 1120px; margin: 0 auto; padding: 16px 24px 32px;
-  font-size: 0.75rem; color: var(--sl-color-gray-4); line-height: 1.5;
-  border-top: 1px solid var(--tcg-border-soft);
+.tcg-panel h2 { font-size: 1.4rem; font-weight: 600; }
+.tcg-panel > p { margin: 0.5rem 0 1.25rem; color: var(--sl-color-gray-3); }
+.tcg-status-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.9rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--tcg-border);
+  border-radius: var(--tcg-radius);
+  background: var(--tcg-bg);
+}
+.tcg-status-row strong { color: var(--sl-color-white); font-weight: 600; }
+.tcg-status-row a { margin-inline-start: auto; font-size: 0.88rem; color: var(--sl-color-gray-3); }
+.tcg-status-row a:hover { color: var(--sl-color-white); }
+.tcg-pulse {
+  position: relative;
+  flex: none;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--sl-color-gray-4);
+}
+.tcg-status.is-ok .tcg-pulse { background: var(--tcg-success); }
+.tcg-status.is-ok .tcg-pulse::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 2px solid var(--tcg-success);
+  animation: tcg-ping 2s ease-out infinite;
+}
+.tcg-status.is-degraded .tcg-pulse { background: var(--tcg-warn); }
+.tcg-status.is-down .tcg-pulse { background: var(--tcg-danger); }
+.tcg-status.is-maintenance .tcg-pulse { background: var(--tcg-accent); }
+@keyframes tcg-ping { from { transform: scale(.6); opacity: .6; } to { transform: scale(1.5); opacity: 0; } }
+
+.tcg-status-list {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.6rem 1rem;
+}
+.tcg-status-list:empty { display: none; }
+.tcg-status-list li { display: flex; align-items: center; gap: 0.6rem; font-size: 0.9rem; color: var(--sl-color-gray-1); }
+.tcg-status-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--sl-color-gray-4); }
+.tcg-status-dot.ok { background: var(--tcg-success); }
+.tcg-status-dot.degraded { background: var(--tcg-warn); }
+.tcg-status-dot.down { background: var(--tcg-danger); }
+.tcg-status-dot.maintenance { background: var(--tcg-accent); }
+
+.tcg-help { background: linear-gradient(160deg, color-mix(in srgb, var(--tcg-accent) 14%, var(--tcg-surface)), var(--tcg-surface) 60%); }
+.tcg-help-actions { display: flex; flex-direction: column; gap: 0.6rem; }
+
+/* Homepage: tablet and phone */
+@media (max-width: 62rem) {
+  .tcg-hero, .tcg-postage, .tcg-split { grid-template-columns: minmax(0, 1fr); }
+  .tcg-hero { gap: 2.5rem; padding-top: 1.5rem; }
+  .tcg-index { grid-template-columns: 1fr 1fr; }
+  .tcg-index .tcg-index-feature { grid-column: span 2; grid-row: auto; }
+}
+@media (max-width: 40rem) {
+  .tcg-bigsearch { height: 3.25rem; }
+  .tcg-bigsearch-go { display: none; }
+  .tcg-index { grid-template-columns: 1fr; }
+  .tcg-index .tcg-index-feature { grid-column: auto; }
+  .tcg-block { padding: 3rem 0; }
+  .tcg-block-head h2 { font-size: 1.6rem; }
+  .tcg-answer { padding: 1.4rem; }
 }
 
-/* The "How to Contribute" card — gently accented as a community call-to-action. */
-.tcg-scard-accent {
-  border-color: var(--tcg-accent-line);
-  background: linear-gradient(150deg, var(--tcg-accent-dim), transparent 70%), var(--tcg-surface);
-}
-.tcg-scard-accent:hover {
-  border-color: var(--tcg-accent);
-  background: linear-gradient(150deg, var(--tcg-accent-dim), transparent 60%), var(--tcg-surface-hover);
-}
-
+/* ---- 9. Misc ----------------------------------------------------------- */
 /* Responsive 16:9 video embed (YouTube walkthroughs). */
 .tcg-video {
-  position: relative; padding-bottom: 56.25%; height: 0;
-  border-radius: var(--tcg-radius); overflow: hidden;
-  border: 1px solid var(--tcg-border-soft); margin: 1rem 0 1.5rem;
+  position: relative;
+  padding-bottom: 56.25%;
+  height: 0;
+  border-radius: var(--tcg-radius);
+  overflow: hidden;
+  border: 1px solid var(--tcg-border);
+  margin: 1rem 0 1.5rem;
 }
 .tcg-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--tcg-border-strong) transparent;
+}
 
-/* Platform status panel (per-service, populated by the /api/status script). */
-.tcg-status {
-  margin-top: 2.25rem; padding: 1.15rem 1.4rem; border-radius: var(--tcg-radius);
-  border: 1px solid var(--tcg-border-soft); background: var(--tcg-surface);
-}
-.tcg-status-head { display: flex; align-items: center; gap: 1.1rem; }
-.tcg-status-headtext { min-width: 0; }
-.tcg-status-ic {
-  width: 42px; height: 42px; border-radius: 11px; flex: none;
-  display: grid; place-items: center;
-  background: var(--tcg-teal-dim); color: var(--tcg-teal);
-}
-.tcg-status-ic svg { width: 21px; height: 21px; }
-.tcg-status h4 { font-family: var(--tcg-display); font-weight: 600; margin: 0; font-size: 1rem; }
-.tcg-status p { margin: .15rem 0 0; font-size: .88rem; color: var(--sl-color-gray-2); }
-.tcg-status-btn { white-space: nowrap; font-weight: 600; font-size: .88rem; color: var(--tcg-teal); text-decoration: none; }
-.tcg-status-btn:hover { text-decoration: underline; }
-
-/* Per-service grid with status dots. Hidden entirely until the script fills it. */
-.tcg-status-list {
-  list-style: none; margin: 1rem 0 0; padding: 1rem 0 0;
-  border-top: 1px solid var(--tcg-border-soft);
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .6rem 1rem;
-}
-.tcg-status-list:empty { display: none; }
-.tcg-status-list li { display: flex; align-items: center; gap: .6rem; font-size: .9rem; color: var(--sl-color-gray-1); }
-.tcg-status-dot {
-  width: 10px; height: 10px; border-radius: 50%; flex: none;
-  background: var(--sl-color-gray-5);
-  box-shadow: 0 0 0 3px color-mix(in oklch, var(--sl-color-gray-5) 22%, transparent);
-}
-.tcg-status-dot.ok { background: var(--tcg-success); box-shadow: 0 0 0 3px var(--tcg-success-dim); }
-.tcg-status-dot.degraded { background: var(--tcg-warn); box-shadow: 0 0 0 3px var(--tcg-warn-dim); }
-.tcg-status-dot.down { background: var(--tcg-danger); box-shadow: 0 0 0 3px color-mix(in oklch, var(--tcg-danger) 22%, transparent); }
-.tcg-status-dot.maintenance { background: var(--tcg-accent); box-shadow: 0 0 0 3px var(--tcg-accent-dim); }
-@media (max-width: 34rem) { .tcg-status-head { flex-wrap: wrap; } }
-
-/* Overall-status tint on the header icon (set by the /api/status script). */
-.tcg-status.is-ok .tcg-status-ic { background: var(--tcg-success-dim); color: var(--tcg-success); }
-.tcg-status.is-degraded .tcg-status-ic { background: var(--tcg-warn-dim); color: var(--tcg-warn); }
-.tcg-status.is-down .tcg-status-ic { background: color-mix(in oklch, var(--tcg-danger) 16%, transparent); color: var(--tcg-danger); }
-.tcg-status.is-maintenance .tcg-status-ic { background: var(--tcg-accent-dim); color: var(--tcg-accent); }
-
-/* Recent updates list (manually curated on the homepage). */
-.tcg-updates { list-style: none; margin: .5rem 0 0; padding: 0; }
-.tcg-update {
-  display: flex; gap: 1.1rem; padding: .85rem 0;
-  border-bottom: 1px solid var(--tcg-border-soft);
-}
-.tcg-update:last-child { border-bottom: 0; }
-.tcg-update-date {
-  flex: none; width: 6.5rem; padding-top: .1rem;
-  font-size: .8rem; color: var(--sl-color-gray-3);
-  font-variant-numeric: tabular-nums;
-}
-.tcg-update b {
-  font-family: var(--tcg-display); font-weight: 600; font-size: .95rem;
-  display: block; letter-spacing: -0.01em;
-}
-.tcg-update > div span { font-size: .88rem; color: var(--sl-color-gray-2); line-height: 1.5; }
-.tcg-updates-note { margin-top: 1rem; font-size: .82rem; color: var(--sl-color-gray-4); }
-@media (max-width: 34rem) {
-  .tcg-update { flex-direction: column; gap: .2rem; }
-  .tcg-update-date { width: auto; }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
 }

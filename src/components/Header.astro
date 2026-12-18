@@ -1,0 +1,43 @@
+---
+// Site header: brand, five top-level links, search, "Ask on Discord", theme switch.
+// Replaces Starlight's default Header (and the old SiteTitle nav override).
+import Search from '@astrojs/starlight/components/Search.astro';
+import SiteTitle from '@astrojs/starlight/components/SiteTitle.astro';
+import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
+
+const DISCORD = 'https://discord.com/invite/CcZAuw22Q9';
+
+// "Guides" lights up for every guide section that isn't its own top-level link.
+const nav = [
+  {
+    label: 'Guides',
+    href: '/getting-started/overview/',
+    match: ['/getting-started', '/order-management', '/inventory-management', '/utilities', '/stores'],
+  },
+  { label: 'Shipping', href: '/printing-shipping/printing/', match: ['/printing-shipping'] },
+  { label: 'Supplies', href: '/supplies/overview/', match: ['/supplies'] },
+  { label: 'FAQ', href: '/faq/', match: ['/faq'] },
+  { label: 'Contribute', href: '/contribute/overview/', match: ['/contribute'] },
+];
+
+const path = Astro.url.pathname;
+const isActive = (prefixes: string[]) => prefixes.some((p) => path.startsWith(p));
+---
+
+<div class="tcg-header">
+  <div class="tcg-header-title">
+    <SiteTitle />
+  </div>
+  <nav class="tcg-topnav" aria-label="Main">
+    {nav.map((item) => (
+      <a href={item.href} aria-current={isActive(item.match) ? 'true' : undefined}>{item.label}</a>
+    ))}
+  </nav>
+  <div class="tcg-header-right print:hidden">
+    <Search />
+    <a class="tcg-btn tcg-btn-ghost tcg-header-discord" href={DISCORD}>Ask on Discord</a>
+    <div class="tcg-header-theme">
+      <ThemeSelect />
+    </div>
+  </div>
+</div>
