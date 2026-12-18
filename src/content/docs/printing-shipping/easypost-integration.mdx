@@ -1,18 +1,22 @@
 ---
-title: EasyPost Integration
-description: Connect EasyPost to purchase postage and print carrier labels through TCGTracking.
+title: Using EasyPost Instead
+description: Optional. Connect your own EasyPost account instead of using TCGTracking Postage or TCGTracking Parcels.
 ---
 
 import { Steps, Aside, Card, CardGrid } from '@astrojs/starlight/components';
 
-Connect EasyPost to purchase postage, print carrier labels, and streamline your order
-fulfillment.
+<Aside type="note" title="Optional">
+Most sellers don't need this page. TCGTracking Postage (letters) and TCGTracking
+Parcels (bubble mailers and boxes) let you buy postage in TCGTracking without an
+outside account. Use EasyPost only if you'd rather pay for postage through your own
+EasyPost account.
+</Aside>
 
 ## Overview
 
-EasyPost is a shipping API that powers TCGTracking's label purchasing and e-postage
-features. Once connected, you can buy USPS e-stamps and Ground Advantage carrier
-labels without ever leaving your TCGTracking dashboard.
+EasyPost is a shipping API you can connect to TCGTracking. Once connected, you can
+buy USPS postage and carrier labels through your EasyPost account without leaving
+your TCGTracking dashboard.
 
 <Aside type="tip">
 This integration is only required if you want to **purchase postage** through

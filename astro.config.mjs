@@ -69,13 +69,7 @@ export default defineConfig({
           label: 'Printing & Shipping',
           items: [
             { label: 'Printing', slug: 'printing-shipping/printing' },
-            {
-              label: 'E-Postage',
-              items: [
-                { label: 'Overview', slug: 'printing-shipping/e-postage' },
-                { label: 'EasyPost Integration', slug: 'printing-shipping/easypost-integration' },
-              ],
-            },
+            { label: 'E-Postage', slug: 'printing-shipping/e-postage' },
             { label: 'IMB Tracking', slug: 'printing-shipping/imb-tracking' },
             { label: 'PIP Insurance', slug: 'printing-shipping/pip-insurance' },
             { label: 'Assisted Pack', slug: 'printing-shipping/assisted-pack' },
